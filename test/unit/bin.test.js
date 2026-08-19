@@ -100,6 +100,12 @@ describe('bin/marked', () => {
     }));
   });
 
+  it('unknown long option', testInput({
+    args: ['--does-not-exist'],
+    stderr: "marked: unknown option '--does-not-exist'",
+    code: 1,
+  }));
+
   describe('config', () => {
     it('-c', testInput({
       args: ['-c', fixturePath('bin-config.js'), '-s', 'line1\nline2'],
