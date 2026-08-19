@@ -4,6 +4,9 @@
 
 # Marked
 
+> [!NOTE]
+> This fork is prepared for a GitHub Copilot UBB demo. Start with the [UBB Demo Playbook](./UBB_DEMO_PLAYBOOK.md).
+
 [![npm](https://badgen.net/npm/v/marked)](https://www.npmjs.com/package/marked)
 [![install size](https://badgen.net/packagephobia/install/marked)](https://packagephobia.now.sh/result?p=marked)
 [![downloads](https://badgen.net/npm/dt/marked)](https://www.npmjs.com/package/marked)
