@@ -1,34 +1,36 @@
-# UBB Demo Playbook
+# UBBデモ・プレイブック
 
-This fork is prepared for a 15-minute GitHub Copilot Usage-Based Billing (UBB) demo.
+このForkは、GitHub CopilotのUsage-Based Billing（UBB）を説明する15分デモ用に準備されています。
 
-The demo compares two Copilot sessions that implement the same Marked CLI behavior:
+同じMarked CLIの改善を行う2つのCopilotセッションを比較します。
 
-- **Bad session:** a vague request causes broad exploration, over-implementation, correction, and repeated validation.
-- **Good session:** a scoped request identifies the target, non-goals, expected behavior, and validation commands up front.
+- **悪い例:** 曖昧な依頼により、広範囲の探索、過剰実装、修正指示、再検証が発生する
+- **良い例:** 対象、非対象、期待結果、検証方法を最初に示し、一度で完了する
 
-The point is not to minimize Copilot usage at all costs. The point is to reduce the total exploration, correction, and rework required to reach a correct result.
+デモで伝えるメッセージは次のとおりです。
 
-## Demo assets
+> UBB最適化では、Copilotの利用を一律に減らすのではなく、同じ成果へ到達するまでの探索、訂正、再実行を減らす。
 
-| Asset | Purpose |
+## デモ資産
+
+| 資産 | 用途 |
 |---|---|
-| `demo-start` tag | Common code starting point |
-| `demo/bad-session` branch | Completed result reached from the vague request |
-| `demo/good-session` branch | Completed result reached from the scoped request |
-| `bin/main.js` | CLI argument handling |
-| `test/unit/bin.test.js` | CLI regression tests |
+| `demo-start`タグ | 変更前の共通開始地点 |
+| `demo/bad-session`ブランチ | 曖昧な依頼から追加指示を経て完成した結果 |
+| `demo/good-session`ブランチ | 明確な依頼で一度に完成した結果 |
+| `bin/main.js` | CLIの引数処理 |
+| `test/unit/bin.test.js` | CLIの回帰テスト |
 
-Chat history is not stored in this Git repository. Each presenter must create the bad and good sessions once with their own GitHub account before presenting.
+Chat履歴はGitリポジトリには含まれません。登壇者ごとに、自分のGitHubアカウントで悪い例と良い例のセッションを一度だけ作成してください。
 
-For the longer Japanese guide and speaker notes, see:
+より詳しい説明資料:
 
-- [UBB demo playbook](https://github.com/NRI-Oxalis/github-knowledge-base/blob/main/practice/library/UBB/marked-ubb-demo-playbook.md)
-- [GitHub Copilot efficient usage guide for UBB](https://github.com/NRI-Oxalis/github-knowledge-base/blob/main/practice/library/UBB/copilot-efficient-usage-guide.md)
+- [UBBデモ・プレイブック完全版](https://github.com/NRI-Oxalis/github-knowledge-base/blob/main/practice/library/UBB/marked-ubb-demo-playbook.md)
+- [UBB時代のGitHub Copilot効率活用ガイド](https://github.com/NRI-Oxalis/github-knowledge-base/blob/main/practice/library/UBB/copilot-efficient-usage-guide.md)
 
 ---
 
-## 1. Clone and validate
+## 1. Cloneと動作確認
 
 ```powershell
 git clone https://github.com/NRI-Oxalis/UBB_DEMO_MARKED.git
@@ -41,42 +43,64 @@ npm run build
 npm run test:unit
 ```
 
-Expected:
+期待結果:
 
-- `origin` points to `NRI-Oxalis/UBB_DEMO_MARKED`.
-- `upstream` points to `markedjs/marked`.
-- The build succeeds.
-- The unit tests succeed.
+- `origin`が`NRI-Oxalis/UBB_DEMO_MARKED`
+- `upstream`が`markedjs/marked`
+- buildが成功
+- Unit testが成功
 
-Do not run `npm audit fix` or `npm audit fix --force` while preparing the demo. Dependency changes are unrelated to the demo task and add noise to the comparison.
+### 依存関係に関する注意
+
+デモ準備中に、次のコマンドは実行しないでください。
+
+```text
+npm audit fix
+npm audit fix --force
+```
+
+依存関係やlockfileの変更はデモ課題と無関係であり、比較に余計な差分を持ち込みます。
 
 ---
 
-## 2. Create presenter-specific sessions
+## 2. 登壇者用セッションの仕込み
 
-Replace `<presenter>` with a short identifier such as your GitHub username. Do not overwrite the shared `demo/bad-session` or `demo/good-session` branches.
+`<presenter>`は、GitHubユーザー名など登壇者を識別できる短い名前へ置き換えます。
 
-### Bad session branch
+共有済みの`demo/bad-session`と`demo/good-session`は上書きせず、登壇者専用のローカルブランチを使います。Chat履歴を作ることが目的なので、通常はpush不要です。
+
+### 2.1 悪い例
 
 ```powershell
 git fetch origin --tags
 git switch -c demo/<presenter>-bad demo-start
 ```
 
-Start a new Copilot Chat session and send only:
+新しいCopilot Chatを開始し、次の一文だけを送ります。
 
 ```text
 CLIのエラー処理を改善してください。テストもしてください。
 ```
 
-Let Copilot finish without narrowing the request. Observe:
+追加指示を出さず、まずCopilotを最後まで動かします。
 
-- Files and external sources explored
-- Interpretation of "CLI error handling"
-- Behaviors changed beyond the intended task
-- Test commands and repeated tool calls
+観察するポイント:
 
-The vague request may cause Copilot to address missing option values, unknown short options, the `--` separator, or other error paths. If it does, send the following correction in the same Chat:
+- 最初に読んだファイル
+- GitHub Issueや上流履歴まで調査したか
+- 「CLIのエラー処理」をどう解釈したか
+- 変更した機能の数
+- 実行したテスト
+- ツールの再実行回数
+
+曖昧な依頼により、次のような対象外の変更まで行う場合があります。
+
+- 値必須オプションの指定漏れ
+- 未知の短いオプション
+- `--`区切り
+- その他のエラー表示
+
+過剰実装が発生したら、同じChatで次の修正指示を送ります。
 
 ```text
 意図していた範囲より変更が広すぎます。
@@ -93,22 +117,22 @@ The vague request may cause Copilot to address missing option values, unknown sh
 修正後は対象のCLI単体テストとLintを実行してください。
 ```
 
-After completion, save the local result so that you can switch branches:
+完了後、良い例のブランチへ切り替えられるよう、結果をローカルへコミットします。
 
 ```powershell
 git add bin/main.js test/unit/bin.test.js
 git commit -m "demo: prepare bad session"
 ```
 
-Pushing the presenter-specific branch is optional.
+### 2.2 良い例
 
-### Good session branch
+同じ開始地点から別ブランチを作ります。
 
 ```powershell
 git switch -c demo/<presenter>-good demo-start
 ```
 
-Start a separate, new Copilot Chat session and send:
+悪い例とは別の新しいCopilot Chatを開始し、次を送ります。
 
 ```text
 Marked CLIで、存在しない`--...`形式の長いオプションを黙って無視せず、エラーとして報告するよう修正してください。
@@ -143,153 +167,155 @@ Marked CLIで、存在しない`--...`形式の長いオプションを黙って
 GitHub Issue、上流履歴、他ブランチの調査は不要です。実装前に対象2ファイルの関連箇所だけを確認し、変更後に上記検証を実行してください。
 ```
 
-Expected:
+期待結果:
 
-- Only the relevant areas of the two target files are read.
-- One focused implementation is made.
-- Only the requested validation commands are run.
-- No follow-up correction is needed.
+- 対象2ファイルの関連箇所だけを確認
+- 編集1回
+- 指定された検証だけを実行
+- 追加の修正指示なしで完了
 
-After completion:
+完了後、結果をローカルへコミットします。
 
 ```powershell
 git add bin/main.js test/unit/bin.test.js
 git commit -m "demo: prepare good session"
 ```
 
-Keep both Chat sessions. If supported in your VS Code version, rename them:
+### 2.3 Chatを保存
+
+両方のChatを削除せずに残します。VS Codeで名前を変更できる場合は、次のような名前にします。
 
 - `bad - vague CLI request`
 - `good - scoped CLI request`
 
+Chat履歴はリポジトリをCloneしても復元されません。GitHubアカウント、VS Code／Copilot環境、Organizationの同期ポリシーに紐づきます。
+
 ---
 
-## 3. Verify session history
+## 3. セッション履歴の確認
 
-Copilot session history belongs to the presenter and is not restored by cloning this repository.
-
-In a new Chat, ask:
+新しいChatで次を送ります。
 
 ```text
 UBB_DEMO_MARKEDでCLIの未知のオプションを修正した最近のセッションを示してください。
 ```
 
-If the new sessions do not appear, run:
+新しいセッションが表示されない場合:
 
 ```text
 /chronicle reindex
 ```
 
-Business and Enterprise users may need the organization policy **Store local sessions in the Cloud** to be enabled.
+BusinessまたはEnterpriseでは、Organizationの **Store local sessions in the Cloud** ポリシーが有効である必要があります。
 
 ---
 
-## 4. Fifteen-minute demo flow
+## 4. 15分デモ進行
 
-### 0:00-1:00 - Introduce the goal
+### 0:00-1:00 導入
 
-Say:
+トーク:
 
-> 今日の目的はCopilotの利用を減らすことではありません。同じ成果へ到達するまでの探索、訂正、再実行を減らすことです。
+> 今日の目的はCopilotの利用を減らすことではありません。同じ成果へ到達するまでの探索、訂正、再実行を減らすことです。最終的に同じ機能を実装した2つのセッションを比較します。
 
-### 1:00-3:00 - Show the task
+### 1:00-3:00 課題と開始地点
 
-Show:
+見せる内容:
 
 - `demo-start`
 - `demo/bad-session`
 - `demo/good-session`
-- The CLI option parsing in `bin/main.js`
+- `bin/main.js`のCLIオプション解析
 
-Explain that both sessions start from the same code and implement the same behavior.
+トーク:
 
-### 3:00-6:00 - Show the bad session
+> 課題は、未知の長いCLIオプションを黙って無視せず、エラーとして扱う小さな変更です。どちらも同じコードから開始しています。
 
-Highlight:
+### 3:00-6:00 悪いセッション
 
-1. The one-line vague prompt
-2. Broad repository, GitHub, or history exploration
-3. Initial over-implementation
-4. Successful tests that still do not prove scope compliance
-5. The user's correction
-6. Re-editing and re-testing
+保存済みの悪いChatを開き、次を見せます。
 
-Say:
+1. 最初の依頼が一文だけ
+2. GitHub Issue、上流履歴、複数ブランチまで探索
+3. 対象外の複数機能まで実装
+4. テストは成功したが、要求以上の変更
+5. ユーザーによる範囲限定の追加指示
+6. 再編集と再テスト
 
-> 最初の回答はテストまで成功しているため、一見すると良い結果です。しかし、依頼が曖昧だったため、必要以上の探索と実装が行われました。
+トーク:
 
-### 6:00-8:00 - Show the good session
+> 最初の回答はテストまで成功しているため、一見すると良い結果です。しかし、依頼が曖昧だったため、必要以上の探索と実装が行われました。品質だけでなく、成果へ到達するまでの手戻りも確認します。
 
-Highlight:
+### 6:00-8:00 良いセッション
 
-1. Current behavior and expected behavior
-2. Two target files
-3. Explicit non-goals
-4. Exact validation commands
-5. Focused reading
-6. One edit and one validation pass
+保存済みの良いChatを開き、次を見せます。
 
-Say:
+1. 現在の動作と期待結果
+2. 変更対象2ファイル
+3. 明示された対象外
+4. 検証コマンド
+5. 対象箇所だけの読み取り
+6. 編集1回、検証1回、追加指示なし
+
+トーク:
 
 > 長いプロンプトを書くこと自体が目的ではありません。判断に必要な対象、非対象、完了条件、検証方法を最初に渡しています。
 
-### 8:00-10:00 - Compare the paths to completion
+### 8:00-10:00 比較
 
-| Measure | Bad session | Good session |
+| 観点 | 悪い例 | 良い例 |
 |---|---|---|
-| Initial request | Vague | Scoped |
-| Exploration | Broad | Two target files |
-| Initial implementation | Includes non-goals | Minimal |
-| User correction | Required | Not required |
-| Edit and validation loops | Multiple | One |
-| Final result | Meets requirement | Meets requirement |
+| 最初の依頼 | 曖昧 | 対象と完了条件を明示 |
+| 探索 | GitHubや履歴まで調査 | 対象2ファイルのみ |
+| 初回実装 | 対象外を含む | 最小差分 |
+| 追加指示 | 必要 | 不要 |
+| 編集と検証 | 複数回 | 1回 |
+| 最終成果 | 要件を満たす | 要件を満たす |
 
-The final `bin/main.js` implementation on the shared bad and good branches is the same. The regression tests are equivalent, with minor differences in placement and wording.
+共有済みの悪い例と良い例では、最終的な`bin/main.js`の実装は同じです。回帰テストは配置と表現に軽微な差がありますが、同等の振る舞いを検証しています。
 
-Optional comparison:
+必要に応じてブランチを比較します。
 
 ```powershell
 git --no-pager diff --stat demo/bad-session..demo/good-session
 git --no-pager diff demo/bad-session..demo/good-session -- bin/main.js test/unit/bin.test.js
 ```
 
-### 10:00-12:00 - Analyze cost factors
+### 10:00-12:00 Chronicleでコスト要因を見る
 
-In a new Chat or Copilot CLI session, enter:
+新しいChatまたはCopilot CLIセッションで、次を入力します。
 
 ```text
 /chronicle
 ```
 
-Choose the cost analysis item from the picker. GitHub's documentation currently shows the direct command as:
+ピッカーからコスト分析を選択します。GitHub公式ドキュメントの直接入力例は次の表記です。
 
 ```text
 /chronicle cost tips
 ```
 
-Some Copilot CLI or extension versions may display `cost-tips`. Prefer the syntax shown by the current environment's `/help` and picker.
+Copilot CLIや拡張機能のバージョンによって`cost-tips`と表示される場合は、その環境の`/help`とピッカーに表示された表記を優先します。
 
-Discuss:
+見るポイント:
 
-- File exploration
-- Tool calls
-- Continuation turns
-- User corrections
-- Re-editing and re-testing
+- ファイル探索
+- ツール呼び出し
+- 継続ターン
+- ユーザーによる訂正
+- 再編集と再テスト
 
-Say:
+トーク:
 
 > プロンプトの長さだけがコスト要因ではありません。曖昧さによって増えた探索、ツール実行、継続回数まで含めて確認します。
 
-### 12:00-14:00 - Turn findings into prevention
-
-Run:
+### 12:00-14:00 改善へ変換
 
 ```text
 /chronicle improve
 ```
 
-Then ask:
+続けて次を送ります。
 
 ```text
 提案されたInstructionsを次の基準で分類してください。
@@ -303,33 +329,37 @@ Then ask:
 ファイルはまだ編集しないでください。
 ```
 
-Explain:
+説明するポイント:
 
-- Task-specific scope belongs in the prompt.
-- Repeated repository-wide build rules may belong in repository instructions.
-- Deterministic behavior belongs in tests or lint rules.
-- One-time details should not increase every future prompt.
+- 今回だけの対象・非対象はプロンプトへ書く
+- 繰り返すbuild／test手順はRepository Instructionsの候補
+- 正誤を機械判定できる振る舞いはテストで保証
+- 一度限りの情報はInstructionsへ追加しない
 
-### 14:00-15:00 - Close
+トーク:
 
-Say:
+> improveは、分析結果を次回の再発防止へ変えるためのコマンドです。ただし、すべてをInstructionsへ追加すると毎回のコンテキストが重くなるため、人が反映先を判断します。
+
+### 14:00-15:00 まとめ
+
+トーク:
 
 > 今日持ち帰るのは、最短プロンプトや最安モデルではありません。目的、対象、非対象、完了条件、検証方法を明確にし、実データから手戻りを減らす習慣です。
 
 ---
 
-## 5. Pre-demo checklist
+## 5. 本番前チェックリスト
 
-### The day before
+### 前日
 
-- [ ] Open both saved Chat sessions.
-- [ ] Confirm `/chronicle` is available.
-- [ ] Run `/chronicle reindex` if necessary.
-- [ ] Check Chronicle output for sensitive information.
-- [ ] Capture fallback screenshots.
-- [ ] Verify the demo with the same GitHub account and VS Code profile used for the presentation.
+- [ ] 悪い例と良い例のChatを開ける
+- [ ] `/chronicle`が利用できる
+- [ ] 必要に応じて`/chronicle reindex`を実行
+- [ ] Chronicleの出力に機密情報がない
+- [ ] フォールバック用スクリーンショットを保存
+- [ ] 本番と同じGitHubアカウントとVS Codeプロファイルで確認
 
-### Thirty minutes before
+### 開始30分前
 
 ```powershell
 git fetch origin --tags
@@ -338,58 +368,77 @@ git branch -vv
 git tag --list demo-start
 ```
 
-- [ ] The worktree is clean.
-- [ ] `demo-start` exists.
-- [ ] The shared bad and good branches are visible.
-- [ ] Notifications are disabled.
-- [ ] Unrelated terminals and editor tabs are closed.
-- [ ] No credentials, customer names, or private code are visible.
+- [ ] 作業ツリーがclean
+- [ ] `demo-start`が存在
+- [ ] 共有済みの悪い例と良い例のブランチが見える
+- [ ] 通知を停止
+- [ ] 不要なターミナルとエディタタブを閉じる
+- [ ] 認証情報、顧客名、機密コードが表示されていない
 
 ---
 
-## 6. Troubleshooting
+## 6. トラブルシューティング
 
-### Unit tests cannot find `lib/marked.esm.js`
+### Unit testで`lib/marked.esm.js`が見つからない
 
-Build before running the unit tests:
+Unit testの前にbuildします。
 
 ```powershell
 npm run build
 npm run test:unit
 ```
 
-### Sessions do not appear
+### セッションが履歴に出ない
 
-- Confirm that the same GitHub account is signed in.
-- Confirm that session synchronization is allowed.
-- Run `/chronicle reindex`.
-- Ask for the repository and task by name.
+- 同じGitHubアカウントでサインインしているか確認
+- セッション同期が許可されているか確認
+- `/chronicle reindex`を実行
+- リポジトリ名とタスク名を指定して検索
 
-### `/chronicle` is unavailable
+### `/chronicle`が利用できない
 
-- Enter `/` and inspect the available commands.
-- Check `/help`.
-- Switch to an interactive Copilot CLI session.
-- Use saved Chat sessions and screenshots as the fallback.
+- `/`を入力して利用可能なコマンドを確認
+- `/help`を確認
+- Copilot CLIの対話セッションへ切り替える
+- 保存済みChatとスクリーンショットで説明する
 
-### Chronicle does not compare the two expected sessions
+### Chronicleが期待した2セッションを比較しない
 
-Chronicle analyzes the presenter's broader session history and may not select only these two sessions. Ask explicitly:
+Chronicleは登壇者の利用履歴全体から傾向を分析するため、今回の2セッションだけを選ぶとは限りません。
+
+次のように対象を指定します。
 
 ```text
 UBB_DEMO_MARKEDで未知の長いCLIオプションを修正した悪い例と良い例について、
 探索、ツール実行、追加指示、再テストの違いを整理してください。
 ```
 
-If necessary, show the two saved sessions directly and use Chronicle only for the broader improvement discussion.
+必要に応じて、保存済みの2つのChatを直接比較し、Chronicleは全体的な改善の説明に使います。
 
 ---
 
-## 7. Safety notes
+## 7. 安全上の注意
 
-- Do not use a shared Copilot account to reuse another presenter's session history.
-- Do not include customer names, credentials, personal information, or private code in demo sessions.
-- Do not claim that every high-cost session is wasteful; consider the result and the rework together.
-- Do not apply every `/chronicle improve` suggestion automatically.
-- Do not add one-time task details to always-on repository instructions.
-- Do not quote a fixed AI credit price; pricing and model multipliers may change.
+- 他の登壇者の履歴を使うためにCopilotアカウントを共有しない
+- 顧客名、認証情報、個人情報、機密コードをデモへ含めない
+- 高コストのセッションを一律に無駄と判断せず、成果と手戻りを合わせて見る
+- `/chronicle improve`の提案をすべて自動適用しない
+- 一度限りのタスク情報を常時適用のInstructionsへ追加しない
+- AIクレジットの価格やモデル倍率を固定値として説明しない
+
+---
+
+## 8. フォールバック資料
+
+ネットワーク、同期、Organizationポリシー、拡張機能の状態に備えて、次を事前に保存します。
+
+- 悪いセッションの最初の依頼
+- 悪いセッションの過剰探索部分
+- 悪いセッションの初回完了報告
+- 範囲を限定した追加指示
+- 良いセッションの最初の依頼
+- 良いセッションの読み取り、編集、検証
+- Chronicleの結果
+- 悪い例と良い例の比較表
+
+Chatのエクスポートを利用できる場合でも、復元用ではなく記録・代替表示用として扱います。
